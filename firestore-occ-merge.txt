@@ -1,4 +1,4 @@
-// V1.2 reference of deployed OCC-only rules. Merge into existing rules, replacing prior OCC block only. Never replace shared project rules with this file.
+// V1.3 reference: OCC-only Firestore rules; replace OCC block only, retain every other app.
 // GLOBAL AVIATION — OCC FLIGHT FOLLOWING V1.1 (isolated collections)
 // gaOccFlights: flight details + append-only logs, timestamps, immutable creator, revision.
 // gaOccHandovers: append-only shift notes; gaOccAircraft: admin-managed aircraft;
@@ -178,5 +178,23 @@ match /gaOccReportSignatures/{id} {
  allow read: if occAccess();
  allow create: if occAccess() && exists(/databases/$(database)/documents/gaOccFlights/$(id)) && occSignoff(request.resource.data,id);
  allow update, delete: if false;
+}
+
+
+
+// OCC V1.3: Company and Document settings, restricted to Superadmin writes.
+function occCompanySuper() { return occActive() && occProfile().role=='superadmin'; }
+function occCompanyValid(d) {
+ return d.keys().hasAll(['companyName','formNumber','revision','logo','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ d.keys().hasOnly(['companyName','formNumber','revision','logo','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ occRequired(d.companyName,150) && occStr(d.formNumber,80) && occStr(d.revision,100) &&
+ (d.logo=='' || occImage(d.logo));
+}
+match /gaOccCompanySettings/{id} {
+ allow get: if id=='branding' && occAccess();
+ allow list: if false;
+ allow create: if id=='branding' && occCompanySuper() && occCompanyValid(request.resource.data) && occCreate(request.resource.data);
+ allow update: if id=='branding' && occCompanySuper() && occCompanyValid(request.resource.data) && occUpdate(request.resource.data,resource.data);
+ allow delete: if false;
 }
 
