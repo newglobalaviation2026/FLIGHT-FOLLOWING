@@ -7,6 +7,8 @@ function occProfile() { return get(/databases/$(database)/documents/skyopsCrewPr
 function occActive() { return request.auth != null && exists(/databases/$(database)/documents/skyopsCrewProfiles/$(request.auth.uid)) && occProfile().active == true && occProfile().role in ['user','admin','superadmin']; }
 function occAdmin() { return occActive() && occProfile().role in ['admin','superadmin']; }
 function occAccess() { return occAdmin() || (occActive() && occProfile().position in ['OCC','FOO','FOO/HLO','Flight Support','Chief Flight Support','Operation Manager']); }
+// OCC V1.4: active Captain / First Officer may read reports only; all write and signing permissions unchanged.
+function occReportRead() { return occAccess() || (occActive() && occProfile().role == 'user' && occProfile().position in ['Captain','First Officer']); }
 function occStr(x, n) { return x is string && x.size() <= n; }
 function occRequired(x,n) { return occStr(x,n) && x.size() > 0; }
 function occMeta(d) {
@@ -54,7 +56,7 @@ function occFlightChange(d,o) {
  (d.logs.size()==o.logs.size()+1 && occAppend(d,o));
 }
 match /gaOccFlights/{id} {
- allow read: if occAccess();
+ allow read: if occReportRead();
  allow create: if occAccess() && occFlight(request.resource.data) && occCreate(request.resource.data) && request.resource.data.status=='Planned' && request.resource.data.logs.size()==0 && occRegisteredCrew(request.resource.data);
  allow update: if occAccess() && occFlight(request.resource.data) && occUpdate(request.resource.data,resource.data) && occFlightChange(request.resource.data,resource.data) && occCrewChange(request.resource.data,resource.data);
  allow delete: if false;
@@ -175,7 +177,7 @@ function occSignoff(d,id) {
  d.image==get(/databases/$(database)/documents/gaOccOfficerSignatures/$(d.officerId)).data.image;
 }
 match /gaOccReportSignatures/{id} {
- allow read: if occAccess();
+ allow read: if occReportRead();
  allow create: if occAccess() && exists(/databases/$(database)/documents/gaOccFlights/$(id)) && occSignoff(request.resource.data,id);
  allow update, delete: if false;
 }
@@ -191,7 +193,7 @@ function occCompanyValid(d) {
  (d.logo=='' || occImage(d.logo));
 }
 match /gaOccCompanySettings/{id} {
- allow get: if id=='branding' && occAccess();
+ allow get: if id=='branding' && occReportRead();
  allow list: if false;
  allow create: if id=='branding' && occCompanySuper() && occCompanyValid(request.resource.data) && occCreate(request.resource.data);
  allow update: if id=='branding' && occCompanySuper() && occCompanyValid(request.resource.data) && occUpdate(request.resource.data,resource.data);
