@@ -1,0 +1,100 @@
+// PROTOTYPE — merge only these functions and match blocks inside the EXISTING
+// /databases/{database}/documents block. DO NOT replace the live shared rules.
+// Check existing wildcard matches: overlapping grants are OR'ed.
+// No production deployment or emulator tests performed.
+// gaOccFlights: flight details + append-only logs, timestamps, immutable creator, revision.
+// gaOccHandovers: append-only shift notes; gaOccAircraft: admin-managed aircraft;
+// gaOccSettings/config: admin-managed default interval. All shared only with authorized OCC.
+function occProfile() { return get(/databases/$(database)/documents/skyopsCrewProfiles/$(request.auth.uid)).data; }
+function occActive() { return request.auth != null && exists(/databases/$(database)/documents/skyopsCrewProfiles/$(request.auth.uid)) && occProfile().active == true; }
+function occAdmin() { return occActive() && occProfile().role in ['admin','superadmin']; }
+function occAccess() { return occAdmin() || (occActive() && occProfile().position in ['OCC','FOO','FOO/HLO','Flight Support','Chief Flight Support','Operation Manager']); }
+function occStr(x, n) { return x is string && x.size() <= n; }
+function occRequired(x,n) { return occStr(x,n) && x.size() > 0; }
+function occMeta(d) {
+ return occRequired(d.createdBy,128) && occRequired(d.updatedBy,128) && d.updatedBy == request.auth.uid &&
+ d.createdAt is timestamp && d.updatedAt == request.time && d.rev is int && d.rev >= 1;
+}
+function occCreate(d) { return occMeta(d) && d.createdBy == request.auth.uid && d.createdAt == request.time && d.rev == 1; }
+function occUpdate(d,o) { return occMeta(d) && d.createdBy == o.createdBy && d.createdAt == o.createdAt && d.rev == o.rev + 1; }
+function occOptionalTime(d,k) { return !(k in d) || d[k] is timestamp; }
+function occEvent(e) {
+ return e is map && e.keys().hasAll(['event','time','officer','note','actorUid']) &&
+ e.keys().hasOnly(['event','time','officer','note','actorUid','position','source','altitude','coordinates']) &&
+ e.event in ['Departure','Position report','Arrival','Closed','Cancelled'] &&
+ e.time is timestamp && e.time <= request.time + duration.value(1,'m') &&
+ e.actorUid == request.auth.uid && occRequired(e.officer,120) && occStr(e.note,4000) &&
+ (!('position' in e) || occRequired(e.position,200)) &&
+ (!('source' in e) || e.source in ['Radio','Phone','Messaging','Other']) &&
+ (!('altitude' in e) || occStr(e.altitude,12)) && (!('coordinates' in e) || occStr(e.coordinates,120)) &&
+ (e.event in ['Closed','Cancelled'] || (e.keys().hasAll(['position','source'])));
+}
+function occFlight(d) {
+ return d.keys().hasAll(['reg','type','number','customer','from','to','pic','crew','pob','interval','etd','eta','officer','remarks','status','logs','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ d.keys().hasOnly(['reg','type','number','customer','from','to','pic','crew','pob','interval','etd','eta','officer','remarks','status','logs','atd','ata','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ occRequired(d.reg,30) && occRequired(d.type,100) && occStr(d.number,80) && occStr(d.customer,140) &&
+ occRequired(d.from,100) && occRequired(d.to,100) && occRequired(d.pic,120) && occStr(d.crew,240) &&
+ d.pob is int && d.pob>=1 && d.pob<=999 && d.interval is int && d.interval>=1 && d.interval<=240 &&
+ d.etd is timestamp && d.eta is timestamp && d.eta>d.etd && occOptionalTime(d,'atd') && occOptionalTime(d,'ata') &&
+ occRequired(d.officer,120) && occStr(d.remarks,4000) && d.status in ['Planned','Airborne','Landed','Closed','Cancelled'] && d.logs is list && d.logs.size() <= 250 &&
+ (d.status in ['Planned','Cancelled'] ? !('atd' in d) && !('ata' in d) : 'atd' in d) &&
+ (d.status in ['Landed','Closed'] ? 'ata' in d && d.ata>=d.atd : !('ata' in d));
+}
+function occAppend(d,o) {
+ let e=d.logs[d.logs.size()-1];
+ return d.logs == o.logs.concat([e]) && occEvent(e) && (o.logs.size()==0 || e.time>=o.logs[o.logs.size()-1].time) &&
+ ((o.status=='Planned' && d.status=='Airborne' && e.event=='Departure' && d.atd==e.time) ||
+  (o.status=='Airborne' && d.status=='Airborne' && e.event=='Position report' && d.atd==o.atd) ||
+  (o.status=='Airborne' && d.status=='Landed' && e.event=='Arrival' && d.atd==o.atd && d.ata==e.time) ||
+  (o.status=='Landed' && d.status=='Closed' && e.event=='Closed' && d.atd==o.atd && d.ata==o.ata) ||
+  (o.status=='Planned' && d.status=='Cancelled' && e.event=='Cancelled')) &&
+ d.diff(o).affectedKeys().hasOnly(['logs','status','atd','ata','rev','updatedBy','updatedAt']);
+}
+function occFlightChange(d,o) {
+ return (o.status in ['Planned','Airborne','Landed'] && d.status==o.status && d.logs==o.logs &&
+ !d.diff(o).affectedKeys().hasAny(['atd','ata'])) ||
+ (d.logs.size()==o.logs.size()+1 && occAppend(d,o));
+}
+match /gaOccFlights/{id} {
+ allow read: if occAccess();
+ allow create: if occAccess() && occFlight(request.resource.data) && occCreate(request.resource.data) && request.resource.data.status=='Planned' && request.resource.data.logs.size()==0;
+ allow update: if occAccess() && occFlight(request.resource.data) && occUpdate(request.resource.data,resource.data) && occFlightChange(request.resource.data,resource.data);
+ allow delete: if false;
+}
+function occHandover(d) {
+ return d.keys().hasOnly(['officer','note','time','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ d.keys().hasAll(['officer','note','time','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ occRequired(d.officer,120) && occRequired(d.note,4000) && d.time is timestamp && d.time <= request.time + duration.value(1,'m');
+}
+match /gaOccHandovers/{id} {
+ allow read: if occAccess();
+ allow create: if occAccess() && occHandover(request.resource.data) && occCreate(request.resource.data);
+ allow update, delete: if false;
+}
+function occAircraft(d) {
+ return d.keys().hasOnly(['reg','type','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ d.keys().hasAll(['reg','type','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ occRequired(d.reg,30) && occRequired(d.type,100);
+}
+match /gaOccAircraft/{id} {
+ allow read: if occAccess();
+ allow create: if occAdmin() && occAircraft(request.resource.data) && occCreate(request.resource.data);
+ allow update: if occAdmin() && occAircraft(request.resource.data) && occUpdate(request.resource.data,resource.data);
+ allow delete: if occAdmin();
+}
+function occConfig(d) {
+ return d.keys().hasAll(['interval','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ d.keys().hasOnly(['interval','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ d.interval is int && d.interval>=1 && d.interval<=240;
+}
+match /gaOccSettings/{id} {
+ allow get: if id=='config' && occAccess();
+ allow list: if false;
+ allow create: if id=='config' && occAdmin() && occConfig(request.resource.data) && occCreate(request.resource.data);
+ allow update: if id=='config' && occAdmin() && occConfig(request.resource.data) && occUpdate(request.resource.data,resource.data);
+ allow delete: if false;
+}
+// Review cases before merging: unauthenticated list, inactive profile, unauthorized role,
+// forged createdBy/updater, removed required fields, oversized logs/strings, metadata tamper,
+// invalid status transition, immutable log changes, schema pollution, and parallel edits.
+// Existing profile rules and wildcard rules must also be audited independently.
