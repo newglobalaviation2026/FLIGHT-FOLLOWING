@@ -1,12 +1,10 @@
-// PROTOTYPE — merge only these functions and match blocks inside the EXISTING
-// /databases/{database}/documents block. DO NOT replace the live shared rules.
-// Check existing wildcard matches: overlapping grants are OR'ed.
-// No production deployment or emulator tests performed.
+// V1.2 reference of deployed OCC-only rules. Merge into existing rules, replacing prior OCC block only. Never replace shared project rules with this file.
+// GLOBAL AVIATION — OCC FLIGHT FOLLOWING V1.1 (isolated collections)
 // gaOccFlights: flight details + append-only logs, timestamps, immutable creator, revision.
 // gaOccHandovers: append-only shift notes; gaOccAircraft: admin-managed aircraft;
 // gaOccSettings/config: admin-managed default interval. All shared only with authorized OCC.
 function occProfile() { return get(/databases/$(database)/documents/skyopsCrewProfiles/$(request.auth.uid)).data; }
-function occActive() { return request.auth != null && exists(/databases/$(database)/documents/skyopsCrewProfiles/$(request.auth.uid)) && occProfile().active == true; }
+function occActive() { return request.auth != null && exists(/databases/$(database)/documents/skyopsCrewProfiles/$(request.auth.uid)) && occProfile().active == true && occProfile().role in ['user','admin','superadmin']; }
 function occAdmin() { return occActive() && occProfile().role in ['admin','superadmin']; }
 function occAccess() { return occAdmin() || (occActive() && occProfile().position in ['OCC','FOO','FOO/HLO','Flight Support','Chief Flight Support','Operation Manager']); }
 function occStr(x, n) { return x is string && x.size() <= n; }
@@ -31,12 +29,12 @@ function occEvent(e) {
 }
 function occFlight(d) {
  return d.keys().hasAll(['reg','type','number','customer','from','to','pic','crew','pob','interval','etd','eta','officer','remarks','status','logs','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
- d.keys().hasOnly(['reg','type','number','customer','from','to','pic','crew','pob','interval','etd','eta','officer','remarks','status','logs','atd','ata','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ d.keys().hasOnly(['reg','type','number','customer','from','to','pic','crew','pob','interval','etd','eta','officer','remarks','status','logs','atd','ata','picId','sicId','picLicense','sicLicense','officerId','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
  occRequired(d.reg,30) && occRequired(d.type,100) && occStr(d.number,80) && occStr(d.customer,140) &&
  occRequired(d.from,100) && occRequired(d.to,100) && occRequired(d.pic,120) && occStr(d.crew,240) &&
  d.pob is int && d.pob>=1 && d.pob<=999 && d.interval is int && d.interval>=1 && d.interval<=240 &&
  d.etd is timestamp && d.eta is timestamp && d.eta>d.etd && occOptionalTime(d,'atd') && occOptionalTime(d,'ata') &&
- occRequired(d.officer,120) && occStr(d.remarks,4000) && d.status in ['Planned','Airborne','Landed','Closed','Cancelled'] && d.logs is list && d.logs.size() <= 250 &&
+ occRequired(d.officer,120) && occStr(d.remarks,4000) && occOptionalCrewFields(d) && d.status in ['Planned','Airborne','Landed','Closed','Cancelled'] && d.logs is list && d.logs.size() <= 250 &&
  (d.status in ['Planned','Cancelled'] ? !('atd' in d) && !('ata' in d) : 'atd' in d) &&
  (d.status in ['Landed','Closed'] ? 'ata' in d && d.ata>=d.atd : !('ata' in d));
 }
@@ -57,8 +55,8 @@ function occFlightChange(d,o) {
 }
 match /gaOccFlights/{id} {
  allow read: if occAccess();
- allow create: if occAccess() && occFlight(request.resource.data) && occCreate(request.resource.data) && request.resource.data.status=='Planned' && request.resource.data.logs.size()==0;
- allow update: if occAccess() && occFlight(request.resource.data) && occUpdate(request.resource.data,resource.data) && occFlightChange(request.resource.data,resource.data);
+ allow create: if occAccess() && occFlight(request.resource.data) && occCreate(request.resource.data) && request.resource.data.status=='Planned' && request.resource.data.logs.size()==0 && occRegisteredCrew(request.resource.data);
+ allow update: if occAccess() && occFlight(request.resource.data) && occUpdate(request.resource.data,resource.data) && occFlightChange(request.resource.data,resource.data) && occCrewChange(request.resource.data,resource.data);
  allow delete: if false;
 }
 function occHandover(d) {
@@ -98,3 +96,87 @@ match /gaOccSettings/{id} {
 // forged createdBy/updater, removed required fields, oversized logs/strings, metadata tamper,
 // invalid status transition, immutable log changes, schema pollution, and parallel edits.
 // Existing profile rules and wildcard rules must also be audited independently.
+
+
+
+// OCC V1.2: authorized crew register, OCC officer registry, private signature images,
+// immutable signature snapshot for a closed flight. No access granted to other apps.
+function occId(x) { return occRequired(x,128) && x.matches('^[A-Za-z0-9_-]+$'); }
+function occOptionalCrewFields(d) {
+ return (!('picId' in d)||occStr(d.picId,128)) && (!('sicId' in d)||occStr(d.sicId,128)) &&
+ (!('picLicense' in d)||occStr(d.picLicense,60)) && (!('sicLicense' in d)||occStr(d.sicLicense,60)) &&
+ (!('officerId' in d)||occStr(d.officerId,128));
+}
+function occCrewPath(id) { return /databases/$(database)/documents/gaOccCrewRegister/$(id); }
+function occOfficerPath(id) { return /databases/$(database)/documents/gaOccOfficerRegister/$(id); }
+function occCrewMatches(id,role,name,license) {
+ return occId(id) && exists(occCrewPath(id)) && get(occCrewPath(id)).data.role==role &&
+ get(occCrewPath(id)).data.name==name && get(occCrewPath(id)).data.license==license;
+}
+function occRegisteredCrew(d) {
+ return d.keys().hasAll(['picId','picLicense','sicId','sicLicense','officerId']) &&
+ occCrewMatches(d.picId,'PIC',d.pic,d.picLicense) &&
+ (d.sicId=='' ? d.crew=='' && d.sicLicense=='' : occCrewMatches(d.sicId,'SIC',d.crew,d.sicLicense)) &&
+ occId(d.officerId) && exists(occOfficerPath(d.officerId)) && get(occOfficerPath(d.officerId)).data.name==d.officer;
+}
+function occCrewChange(d,o) {
+ return !d.diff(o).affectedKeys().hasAny(['picId','sicId','officerId','picLicense','sicLicense','pic','crew','officer']) || occRegisteredCrew(d);
+}
+function occCrewRecord(d) {
+ return d.keys().hasAll(['name','license','role','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ d.keys().hasOnly(['name','license','role','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ occRequired(d.name,120) && occRequired(d.license,60) && d.role in ['PIC','SIC'];
+}
+match /gaOccCrewRegister/{id} {
+ allow read: if occAccess();
+ allow create: if occAdmin() && occId(id) && occCrewRecord(request.resource.data) && occCreate(request.resource.data);
+ allow update: if occAdmin() && occCrewRecord(request.resource.data) && occUpdate(request.resource.data,resource.data) && request.resource.data.role==resource.data.role;
+ allow delete: if occAdmin();
+}
+function occOfficerRecord(d) {
+ return d.keys().hasAll(['name','accountUid','accountName','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ d.keys().hasOnly(['name','accountUid','accountName','createdBy','createdAt','updatedBy','updatedAt','rev']) &&
+ occRequired(d.name,120) && occStr(d.accountName,120) && occStr(d.accountUid,128) &&
+ (d.accountUid=='' ? d.accountName=='' : occId(d.accountUid) &&
+ exists(/databases/$(database)/documents/skyopsCrewProfiles/$(d.accountUid)) &&
+ get(/databases/$(database)/documents/skyopsCrewProfiles/$(d.accountUid)).data.active==true);
+}
+match /gaOccOfficerRegister/{id} {
+ allow read: if occAccess();
+ allow create: if occAdmin() && occId(id) && occOfficerRecord(request.resource.data) && occCreate(request.resource.data);
+ allow update: if occAdmin() && occOfficerRecord(request.resource.data) && occUpdate(request.resource.data,resource.data);
+ allow delete: if occAdmin();
+}
+function occImage(s) { return occStr(s,220000) && s.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$'); }
+function occSignatureRecord(d) {
+ return d.keys().hasAll(['image','uploadedBy','uploadedAt']) && d.keys().hasOnly(['image','uploadedBy','uploadedAt']) &&
+ occImage(d.image) && d.uploadedBy==request.auth.uid && d.uploadedAt==request.time;
+}
+function occSignPermission(id) {
+ return occAccess() && exists(occOfficerPath(id)) &&
+ (occAdmin() || get(occOfficerPath(id)).data.accountUid==request.auth.uid);
+}
+match /gaOccOfficerSignatures/{id} {
+ allow get: if occSignPermission(id);
+ allow list: if false;
+ allow create, update: if occAdmin() && exists(occOfficerPath(id)) && occSignatureRecord(request.resource.data);
+ allow delete: if false;
+}
+function occSignoff(d,id) {
+ let f=get(/databases/$(database)/documents/gaOccFlights/$(id)).data;
+ return d.keys().hasAll(['officerId','officerName','actorUid','actorName','image','time','flightRev']) &&
+ d.keys().hasOnly(['officerId','officerName','actorUid','actorName','image','time','flightRev']) &&
+ f.status=='Closed' && occId(d.officerId) && f.officerId==d.officerId &&
+ d.officerName==f.officer && occRequired(d.officerName,120) &&
+ d.flightRev==f.rev && d.flightRev is int && d.actorUid==request.auth.uid &&
+ occRequired(d.actorName,120) && d.actorName==occProfile().name && d.time==request.time &&
+ occSignPermission(d.officerId) && occImage(d.image) &&
+ exists(/databases/$(database)/documents/gaOccOfficerSignatures/$(d.officerId)) &&
+ d.image==get(/databases/$(database)/documents/gaOccOfficerSignatures/$(d.officerId)).data.image;
+}
+match /gaOccReportSignatures/{id} {
+ allow read: if occAccess();
+ allow create: if occAccess() && exists(/databases/$(database)/documents/gaOccFlights/$(id)) && occSignoff(request.resource.data,id);
+ allow update, delete: if false;
+}
+
