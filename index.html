@@ -14,9 +14,127 @@
 .live-flight-lock{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);background:#19232c}.live-flight-lock strong{font-size:17px;color:var(--gold)}.live-flight-lock small{display:block;line-height:1.5;margin-top:4px}.live-flight-lock .actions{margin:0}.live-flight-lock .pill{margin-left:8px}.event-coordinate-optional{padding:10px;border:1px solid var(--border);border-radius:7px;grid-column:1/-1}.event-coordinate-optional summary{cursor:pointer;color:var(--muted)}.event-coordinate-optional .field{margin-top:10px}.event-context{padding:11px;border:1px solid var(--border);border-radius:6px;margin-bottom:12px;line-height:1.5}.live-map-panel{overflow:hidden;min-width:0}.live-map-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border)}.live-map-head h2{margin:0;font-size:16px}.live-map-caption{font-size:12px;color:var(--muted);line-height:1.45}.live-map-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:12px 16px;border-bottom:1px solid var(--border)}.live-map-toolbar label:not(.live-map-check){display:grid;gap:4px;min-width:180px;flex:1;color:var(--muted);font-size:12px}.live-map-toolbar select{width:100%;min-height:40px}.live-map-check{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;padding:10px 0}.live-map-check input{width:auto}.live-map-frame{height:clamp(500px,72vh,900px);position:relative;background:#17222c}.live-map-frame iframe{width:100%;height:100%;border:0;display:block;background:#1b2630}.live-map-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 15px;font-size:12px;color:var(--muted);line-height:1.5}.live-map-foot a{color:var(--gold)}.live-map-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.live-map-actions a{text-decoration:none;display:inline-block}.live-map-panel:fullscreen{background:var(--panel);height:100vh;display:flex;flex-direction:column}.live-map-panel:fullscreen .live-map-frame{flex:1;height:auto;min-height:0}.live-map-panel:fullscreen .live-map-head,.live-map-panel:fullscreen .live-map-toolbar,.live-map-panel:fullscreen .live-map-foot{flex-shrink:0}.live-map-placeholder{display:grid;place-content:center;text-align:center;color:var(--muted);padding:24px;height:100%}.live-map-source{color:var(--green);font-size:12px;font-weight:600}.live-map-chip{padding:5px 9px;border-radius:6px;background:#1b342c;color:#9ee8cf;font-size:11px;letter-spacing:.3px}@media(max-width:650px){.live-map-toolbar{padding:10px;gap:8px}.live-map-toolbar label:not(.live-map-check){min-width:100%}.live-map-frame{height:65vh;min-height:380px}.live-map-actions{width:100%}.live-map-actions>*{flex:1;text-align:center}.live-map-panel:fullscreen .live-map-frame{min-height:0}}
 
 #occExitDialog{width:min(410px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-shadow:0 20px 70px #0009}#occExitDialog .modalhead{padding:18px 20px}#occExitDialog .exit-copy{padding:18px 20px;line-height:1.6;margin:0;color:var(--muted)}#occExitDialog .modalfooter{padding:14px 20px;flex-wrap:wrap}#occExitDialog .modalfooter button{flex:1;min-height:44px}#occExitDialog button:disabled{opacity:.5;cursor:not-allowed}
+/* Mobile layout: keep operational data readable without horizontal scrolling. */
+#drawerShade{display:none}
+@media screen and (max-width:850px){
+  .shell{display:block;min-height:100dvh}
+  .shell>main,.mainarea,.dashboardgrid>div,.panel,.panelhead,.panelbody,.gridform>*{min-width:0}
+  header{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:9px 10px;padding:12px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));align-items:center}
+  header>div:first-of-type{margin:0;min-width:0}
+  header h1{font-size:clamp(17px,4.4vw,23px);line-height:1.25;overflow-wrap:anywhere}
+  header .eyebrow{font-size:9px;margin-bottom:4px}
+  header .menu{width:44px;height:44px;font-size:21px;border-radius:8px}
+  #newFlight{font-size:13px;padding:10px;min-height:44px;white-space:normal}
+  .headerclock{display:flex;grid-column:2/-1;align-items:center;justify-content:space-between;gap:6px;white-space:normal;text-align:left;flex-wrap:wrap}
+  .headerclock span{font-size:13px;line-height:1.25}
+  .headerclock small{font-size:11px;margin:0;line-height:1.3}
+  #sidebar{width:min(300px,85vw);height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;z-index:41}
+  #sidebar .brand{padding:0 6px 18px}
+  #sidebar .brand strong{font-size:16px}
+  #sidebar nav button{min-height:46px;white-space:normal}
+  #sidebar .asidebottom{padding:10px 6px}
+  #sidebar .asidebottom p{overflow-wrap:anywhere}
+  #sidebar.open~#drawerShade{display:block;position:fixed;inset:0;z-index:40;border:0;background:#0009}
+  body:has(#sidebar.open){overflow:hidden}
+  .mainarea{padding:12px max(12px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  .notice{padding:11px 12px;margin-bottom:14px;gap:8px;font-size:12px;overflow-wrap:anywhere}
+  .stats{gap:10px;margin-bottom:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:12px;min-width:0}
+  .stat label{font-size:13px;line-height:1.3}
+  .stat strong{font-size:30px}
+  .stat small{font-size:11px;line-height:1.3;display:block}
+  .dashboardgrid{gap:0}
+  .panel{margin-bottom:14px}
+  .panelhead{padding:12px;gap:10px}
+  .panelhead h2{white-space:normal;min-width:0;overflow-wrap:anywhere;font-size:16px}
+  .panelbody{padding:12px}
+  .panelhead .tools,.viewbar .tools{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .tools input,.tools select,.viewbar input,.viewbar select{width:100%;min-width:0}
+  .viewbar{display:grid;grid-template-columns:1fr;gap:9px}
+  input,select,textarea,.field input,.field textarea,.field select,.pick-trigger{font-size:16px;min-height:44px}
+  input[type=checkbox]{min-height:0}
+  .primary,.secondary,.danger,.iconbtn,.pick-option{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+  .actions{display:flex;gap:8px}
+  .actions button{flex:1 1 130px;min-width:0}
+  .cardtop{gap:8px;flex-wrap:wrap;min-width:0}
+  .cardtop h3{min-width:0;overflow-wrap:anywhere}
+  .flightcard{padding:12px}
+  .route{grid-template-columns:minmax(0,1fr) minmax(28px,.65fr) minmax(0,1fr);gap:6px}
+  .route strong{font-size:clamp(14px,4vw,20px);overflow-wrap:anywhere}
+  .cardmeta{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .cardmeta b,.alert,.shift-entry,.logline,.event-context,.sign-state{overflow-wrap:anywhere}
+  .alert{padding:12px}
+  .empty{padding:22px 12px}
+  .gridform,.company-form{grid-template-columns:minmax(0,1fr);gap:13px}
+  .field,.pick,.pick-value{min-width:0}
+  .pick-list{max-height:180px}
+  .pick-option>span,.pick-option>small{min-width:0;overflow-wrap:anywhere}
+  .detailgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .detailgrid div{min-width:0;padding:10px;overflow-wrap:anywhere}
+  .detailgrid b{font-size:13px}
+  #authGate{min-height:100dvh!important;padding:16px!important;text-align:center}
+  #authGate>.panel{padding:22px 18px!important;margin:0}
+  #authGate .auth-brand{justify-content:center;text-align:left}
+  #authGate .field{text-align:left}
+  #authGate h1{font-size:24px}
+  #authGate .auth-brand .occ-brand-text strong{font-size:16px}
+  dialog:not(#occExitDialog){width:calc(100% - 16px);max-width:none;max-height:calc(100dvh - 16px);margin:auto;overflow:hidden}
+  dialog:not(#occExitDialog)>form{display:flex;flex-direction:column;max-height:calc(100dvh - 18px);min-height:0}
+  dialog .modalhead{flex-shrink:0;padding:12px 14px;align-items:flex-start}
+  dialog .modalhead h2{min-width:0;overflow-wrap:anywhere;font-size:17px;line-height:1.35}
+  dialog .modalhead button{flex-shrink:0}
+  #modalBody,#occArchiveForm>div:nth-child(2){min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;overflow-x:hidden}
+  dialog .modalfooter{flex-shrink:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:8px}
+  dialog .modalfooter button{flex:1 1 0;min-width:0}
+  #toast{bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:calc(100% - 24px);padding:12px 14px;overflow-wrap:anywhere}
+  .live-map-head,.live-map-toolbar,.live-flight-lock,.live-map-foot{padding:12px}
+  .live-map-head>div,.live-flight-lock>div{min-width:0;overflow-wrap:anywhere}
+  .live-map-toolbar label:not(.live-map-check){min-width:0;flex:1 1 100%}
+  .live-map-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .live-map-actions>*{text-align:center;min-width:0}
+  .live-map-actions>a{grid-column:1/-1}
+  .live-map-frame{height:clamp(320px,62dvh,650px);min-height:0}
+  .live-map-panel:fullscreen .live-map-frame{min-height:0}
+  .company-logo-actions{flex-wrap:wrap}
+  .sig-preview{max-width:100%}
+  .reg-section .cardtop>button{flex:0 1 auto}
+  /* Flight records are compact cards, preserving all times, status, and actions. */
+  #flightTable .tablewrap,.settingsrow .tablewrap,.reg-section .tablewrap{overflow:visible}
+  #flightTable table,.settingsrow table,.reg-section table{display:block;white-space:normal;width:100%;font-size:14px}
+  #flightTable thead,.settingsrow thead,.reg-section thead{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #flightTable tbody,.settingsrow tbody,.reg-section tbody{display:grid;gap:10px;padding:10px}
+  #flightTable tr,.settingsrow tbody tr,.reg-section tbody tr{display:grid;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--border);border-radius:9px;background:#151d26;padding:12px;gap:10px}
+  #flightTable td,.settingsrow td,.reg-section td{display:block;min-width:0;white-space:normal;border:0;padding:0;overflow-wrap:anywhere}
+  #flightTable td:nth-child(1){grid-column:1;grid-row:1}
+  #flightTable td:nth-child(1) strong{font-size:17px;color:var(--gold)}
+  #flightTable td:nth-child(6){grid-column:2;grid-row:1;text-align:right;align-self:start}
+  #flightTable td:nth-child(2){grid-column:1/-1;grid-row:2;border-bottom:1px solid var(--border);padding-bottom:10px}
+  #flightTable td:nth-child(2) strong{font-size:16px}
+  #flightTable td:nth-child(3),#flightTable td:nth-child(4){grid-row:3}
+  #flightTable td:nth-child(5){grid-column:1/-1;grid-row:4}
+  #flightTable td:nth-child(3):before,#flightTable td:nth-child(4):before,#flightTable td:nth-child(5):before{display:block;color:var(--muted);font-size:11px;margin-bottom:4px;font-weight:600}
+  #flightTable td:nth-child(3):before{content:"ETD / ATD (UTC)"}
+  #flightTable td:nth-child(4):before{content:"ETA / ATA (UTC)"}
+  #flightTable td:nth-child(5):before{content:"Next report (UTC)"}
+  #flightTable td:nth-child(7),.settingsrow td:last-child,.reg-section td:last-child{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border)}
+  #flightTable td:nth-child(7) button,.settingsrow td:last-child button,.reg-section td:last-child button{flex:1 1 90px;min-width:0;font-size:13px}
+  #flightTable td:nth-child(7) button:first-child{background:var(--gold);color:#17130b;border-color:var(--gold)}
+  .settingsrow tbody,.reg-section tbody{padding:10px 0 0}
+  .settingsrow td:first-child,.reg-section td:first-child{font-weight:700;grid-column:1/-1}
+  .settingsrow td:nth-child(2),.reg-section td:nth-child(2){grid-column:1/-1;color:var(--muted);font-size:13px}
+}
+@media screen and (max-width:360px){
+  header{grid-template-columns:40px minmax(0,1fr) minmax(75px,auto);gap:8px}
+  header .menu{width:40px}
+  #newFlight{font-size:12px;padding:8px}
+  .panelhead .tools,.viewbar .tools{grid-template-columns:1fr}
+  .detailgrid{grid-template-columns:1fr}
+  .stat{padding:10px}
+}
+
 </style></head><body>
-<section id="authGate" style="min-height:100vh;display:grid;place-items:center;padding:24px"><div class="panel" style="width:min(460px,100%);padding:28px"><div class="brand auth-brand" style="padding:0 0 20px"><img id="occLoginLogo" class="occ-brand-logo" alt="Company logo" hidden><div class="occ-brand-text"><strong id="occLoginName">GLOBAL AVIATION</strong><span>OPERATIONS CONTROL</span></div></div><h1>OCC Flight Following</h1><p class="muted">Sign in with your approved Crew Room account.</p><form id="loginForm" style="display:grid;gap:12px"><label class="field">Email or superadmin<input name="email" required autocomplete="username"></label><label class="field">Password<input type="password" name="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button></form><p id="authStatus" role="status" style="color:var(--gold);line-height:1.5">Checking Crew Room session…</p><a href="../Crew-Room/" style="color:var(--gold)">Open Crew Room</a><button id="gateLogout" class="secondary" style="display:none;margin:12px 0">Sign out</button></div></section><div class="shell" id="mainShell" style="display:none"><aside id="sidebar"><div class="brand"><img id="occSidebarLogo" class="occ-brand-logo" alt="Company logo" hidden><div class="mark" id="occDefaultMark"><svg viewBox="0 0 48 48" fill="none"><path d="M7 37 24 7l17 30-17-9-17 9Z" stroke="currentColor" stroke-width="2.5"/><path d="m24 7 0 21M5 42h38" stroke="currentColor" stroke-width="2"/></svg></div><div class="occ-brand-text"><strong id="occSidebarName">GLOBAL AVIATION</strong><span>FLIGHT FOLLOWING</span></div></div><div class="division">OPERATIONS CONTROL</div><nav id="nav"><button class="active" data-page="dashboard"><span>◈</span> Flight Following</button><button data-page="liveMap"><span>◎</span> Live Traffic Map</button><button data-page="schedule"><span>▦</span> Flight Schedule</button><button data-page="archive"><span>▣</span> Flight Archive</button><button data-page="shift"><span>▤</span> Shift Handover</button><button data-page="settings"><span>⚙</span> Admin</button><button data-page="company" style="display:none"><span>▣</span> Company &amp; Document</button></nav><div class="asidebottom"><div class="local"><i></i> Manual reporting</div><small>Firebase OCC · V2.2</small><p id="sessionName" class="muted"></p><button id="logout" class="secondary">Sign out</button></div></aside>
-<main><header><button class="menu" id="menu" aria-label="Menu">☰</button><div><div class="eyebrow">OCC / OPERATIONS</div><h1 id="pageTitle">Flight Following</h1></div><div class="headerclock"><span id="utc">--:--:-- UTC</span><small id="wib"></small></div><button class="primary" id="newFlight">＋ New flight</button></header><div class="mainarea" id="content"></div></main></div>
+<section id="authGate" style="min-height:100vh;display:grid;place-items:center;padding:24px"><div class="panel" style="width:min(460px,100%);padding:28px"><div class="brand auth-brand" style="padding:0 0 20px"><img id="occLoginLogo" class="occ-brand-logo" alt="Company logo" hidden><div class="occ-brand-text"><strong id="occLoginName">GLOBAL AVIATION</strong><span>OPERATIONS CONTROL</span></div></div><h1>OCC Flight Following</h1><p class="muted">Sign in with your approved Crew Room account.</p><form id="loginForm" style="display:grid;gap:12px"><label class="field">Email or superadmin<input name="email" required autocomplete="username"></label><label class="field">Password<input type="password" name="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button></form><p id="authStatus" role="status" style="color:var(--gold);line-height:1.5">Checking Crew Room session…</p><a href="../Crew-Room/" style="color:var(--gold)">Open Crew Room</a><button id="gateLogout" class="secondary" style="display:none;margin:12px 0">Sign out</button></div></section><div class="shell" id="mainShell" style="display:none"><aside id="sidebar"><div class="brand"><img id="occSidebarLogo" class="occ-brand-logo" alt="Company logo" hidden><div class="mark" id="occDefaultMark"><svg viewBox="0 0 48 48" fill="none"><path d="M7 37 24 7l17 30-17-9-17 9Z" stroke="currentColor" stroke-width="2.5"/><path d="m24 7 0 21M5 42h38" stroke="currentColor" stroke-width="2"/></svg></div><div class="occ-brand-text"><strong id="occSidebarName">GLOBAL AVIATION</strong><span>FLIGHT FOLLOWING</span></div></div><div class="division">OPERATIONS CONTROL</div><nav id="nav"><button class="active" data-page="dashboard"><span>◈</span> Flight Following</button><button data-page="liveMap"><span>◎</span> Live Traffic Map</button><button data-page="schedule"><span>▦</span> Flight Schedule</button><button data-page="archive"><span>▣</span> Flight Archive</button><button data-page="shift"><span>▤</span> Shift Handover</button><button data-page="settings"><span>⚙</span> Admin</button><button data-page="company" style="display:none"><span>▣</span> Company &amp; Document</button></nav><div class="asidebottom"><div class="local"><i></i> Manual reporting</div><small>Firebase OCC · V2.3</small><p id="sessionName" class="muted"></p><button id="logout" class="secondary">Sign out</button></div></aside><button id="drawerShade" type="button" aria-label="Close navigation" tabindex="-1"></button>
+<main><header><button class="menu" id="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><div class="eyebrow">OCC / OPERATIONS</div><h1 id="pageTitle">Flight Following</h1></div><div class="headerclock"><span id="utc">--:--:-- UTC</span><small id="wib"></small></div><button class="primary" id="newFlight">＋ New flight</button></header><div class="mainarea" id="content"></div></main></div>
 <dialog id="modal"><form id="modalForm" method="dialog"><div class="modalhead"><h2 id="modalTitle"></h2><button type="button" class="iconbtn" id="closeModal" aria-label="Close">×</button></div><div id="modalBody"></div><div class="modalfooter"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit" id="modalSubmit">Save</button></div></form></dialog><dialog id="occArchiveDialog"><form id="occArchiveForm"><div class="modalhead"><h2>Send to Flight Document Archive</h2><button type="button" class="iconbtn" id="occArchiveClose" aria-label="Close">×</button></div><div style="padding:18px;display:grid;gap:14px"><p id="occArchiveSummary" class="muted"></p><label class="field">Destination flight file / sortie<select id="occArchiveRef" required disabled><option value="">Loading references…</option></select></label><p id="occArchiveStatus" role="status"></p><a id="occArchiveLink" href="../DOCUMENT-RETURN/" target="_blank" rel="noopener" hidden>Open Flight Document Archive</a></div><div class="modalfooter"><button type="button" class="secondary" id="occArchiveCancel">Close</button><button class="primary" id="occArchiveSend" type="submit" disabled>Send PDF</button></div></form></dialog><div id="toast" role="status"></div><div id="printRoot"></div><dialog id="occExitDialog" aria-labelledby="occExitTitle" aria-describedby="occExitCopy"><div class="modalhead"><h2 id="occExitTitle">Exit Flight Following?</h2></div><p class="exit-copy" id="occExitCopy">Are you sure you want to leave Flight Following and return to Crew Room? Unsaved changes will be lost.</p><div class="modalfooter"><button type="button" class="secondary" id="occStayApp" autofocus>Stay</button><button type="button" class="danger" id="occLeaveApp">Exit</button></div></dialog>
 <script type="module">
 "use strict";
@@ -73,7 +191,7 @@ function applyCompanyBrand(brand,remember=false){
 function restoreCompanyBrand(){try{const cached=JSON.parse(localStorage.getItem(OCC_BRAND_CACHE)||"null");applyCompanyBrand(cached||defaultCompany())}catch{applyCompanyBrand(defaultCompany())}}
 restoreCompanyBrand();
 function message(s){$("#authStatus").textContent=s}
-function gate(s){ready=false;destroyLiveMap();$("#loginForm").style.display=auth.currentUser?"none":"grid";if($("#occArchiveDialog").open&&!occArchiveBusy)$("#occArchiveDialog").close();$("#mainShell").style.display="none";$("#authGate").style.display="grid";$("#gateLogout").style.display=auth.currentUser?"inline-block":"none";if(modal.open)modal.close();message(s)}
+function gate(s){ready=false;setDrawer(false);destroyLiveMap();$("#loginForm").style.display=auth.currentUser?"none":"grid";if($("#occArchiveDialog").open&&!occArchiveBusy)$("#occArchiveDialog").close();$("#mainShell").style.display="none";$("#authGate").style.display="grid";$("#gateLogout").style.display=auth.currentUser?"inline-block":"none";if(modal.open)modal.close();message(s)}
 function stopData(){destroyLiveMap();liveSelection="";liveMode="all";companyDraft=null;dataStops.forEach(f=>f());dataStops=[];currentSnapshots.clear();store=empty();canonical=empty();snapshotStore=empty();ready=false}
 function checkReady(){if(currentSnapshots.size===(reportOnly()?3:Object.keys(paths).length+2)&&profile&&!busy){ready=true;if(!same(canonical,snapshotStore)){canonical=clone(snapshotStore);store=clone(snapshotStore);}$("#authGate").style.display="none";$("#mainShell").style.display="";$("#sessionName").textContent=(profile.name||"OCC operator")+(reportOnly()?" · Report viewer":"");$("#newFlight").style.display=canOperate()?"":"none";document.querySelectorAll("nav button").forEach(b=>{if(["dashboard","schedule","shift","liveMap"].includes(b.dataset.page))b.style.display=reportOnly()?"none":""});if(reportOnly()){page="archive";document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page==="archive"));}if((!isAdmin()&&page==="settings")||(!isSuper()&&page==="company")){page="dashboard";companyDraft=null;}document.querySelector('[data-page="settings"]').style.display=isAdmin()?"":"none";document.querySelector('[data-page="company"]').style.display=isSuper()?"":"none";$("#pageTitle").textContent=headerFor(page);if(!modal.open)render();}}
 function dataError(e){stopData();gate("OCC database unavailable ("+(e.code||"connection error")+"). Contact the project administrator to review the Flight Following rules.");}
@@ -122,8 +240,9 @@ function badge(f){let a=alertType(f);return '<span class="pill '+esc(f.status.to
 function matches(f){return (!search||[f.reg,f.type,f.from,f.to,f.pic,f.customer,f.number].join(" ").toLowerCase().includes(search.toLowerCase()))&&(filter==="all"||f.status===filter||alertType(f)===filter)}
 const flights=()=>store.flights.filter(matches);
 function headerFor(p){return ({dashboard:"Flight Following",liveMap:"Live Traffic Map",schedule:"Flight Schedule",archive:"Flight Archive",shift:"Shift Handover",settings:"Admin Settings",company:"Company & Document"})[p]}
-function selectPage(p){if(reportOnly()&&p!=="archive")return;if(p==="company"&&!isSuper())return;if(p==="settings"&&!isAdmin())return;if(page!==p){companyDraft=null;destroyLiveMap();}page=p;search="";filter="all";$("#pageTitle").textContent=headerFor(p);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));$("#sidebar").classList.remove("open");render()}
-$("#nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)selectPage(b.dataset.page)});$("#menu").onclick=()=>$("#sidebar").classList.toggle("open");$("#newFlight").onclick=()=>{if(canOperate())editFlight()};
+function selectPage(p){if(reportOnly()&&p!=="archive")return;if(p==="company"&&!isSuper())return;if(p==="settings"&&!isAdmin())return;if(page!==p){companyDraft=null;destroyLiveMap();}page=p;search="";filter="all";$("#pageTitle").textContent=headerFor(p);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));setDrawer(false);render()}
+$("#nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)selectPage(b.dataset.page)});function setDrawer(open){$("#sidebar").classList.toggle("open",open);$("#menu").setAttribute("aria-expanded",String(open))}
+$("#menu").onclick=()=>setDrawer(!$("#sidebar").classList.contains("open"));$("#drawerShade").onclick=()=>{setDrawer(false);$("#menu").focus()};matchMedia("(max-width:850px)").addEventListener("change",e=>{if(!e.matches)setDrawer(false)});$("#newFlight").onclick=()=>{if(canOperate())editFlight()};
 const btn=(action,f,label,cls="secondary")=>'<button type="button" class="'+cls+'" data-action="'+action+'" data-id="'+esc(f.id)+'">'+label+'</button>';
 function stats(){let today=now().slice(0,10);return '<div class="stats">'+[[active().length,"Open flights","Planned + airborne","var(--blue)"],[live().length,"Airborne","Manual position watch","var(--green)"],[live().filter(f=>alertType(f)==="overdue").length,"Overdue reports","Attention required","var(--red)"],[store.flights.filter(f=>f.ata?.startsWith(today)).length,"Arrivals today","UTC calendar day","var(--gold)"]].map(([v,l,s,c])=>'<div class="stat" style="--accent:'+c+'"><label>'+l+'</label><strong>'+v+'</strong><small>'+s+'</small></div>').join("")+'</div>'}
 const searchbar=()=>'<div class="tools"><input id="search" placeholder="Search aircraft / route" aria-label="Search flights" value="'+esc(search)+'"><select id="filter" aria-label="Filter flights">'+[["all","All statuses"],["Planned","Planned"],["Airborne","Airborne"],["overdue","Overdue"],["Landed","Landed"],["Closed","Closed"],["Cancelled","Cancelled"]].map(([v,l])=>'<option value="'+v+'" '+(filter===v?"selected":"")+'>'+l+'</option>').join("")+'</select></div>';
@@ -411,7 +530,7 @@ function handleOccBack(){
  armOccBack();
  if(exitDialog.open)return; // Repeated Back never confirms exit.
  if(occSaveInProgress()){toast("Please wait until saving is complete.");return}
- if($("#sidebar").classList.contains("open")&&!modal.open&&!$("#occArchiveDialog").open){$("#sidebar").classList.remove("open");return}
+ if($("#sidebar").classList.contains("open")&&!modal.open&&!$("#occArchiveDialog").open){setDrawer(false);return}
  // Preserve any form or report currently open underneath the confirmation.
  exitDialog.showModal();
 }
